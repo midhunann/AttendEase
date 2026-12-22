@@ -656,3 +656,35 @@
     transition: none !important;
   }
 }
+/* What-if calculator */
+.amrita-widget .whatif {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px 10px !important;
+  margin-bottom: 18px !important;
+  font-size: 11px !important;
+  color: #555 !important;
+}
+
+.amrita-widget .whatif label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+
+.amrita-widget .whatif input {
+  width: 52px !important;
+  height: 24px !important;
+  padding: 0 4px !important;
+  border: 1px solid #ccc !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #222 !important;
+  font-size: 12px !important;
+}
+
+.amrita-widget .whatif-result { margin: 0 !important; }
+.amrita-widget .whatif-result .ok { color: #1e7e34 !important; }
+.amrita-widget .whatif-result .low { color: #c82333 !important; }

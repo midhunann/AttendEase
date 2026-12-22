@@ -11,6 +11,7 @@ class AmritaAttendanceTracker {
     this.isWidgetVisible = false;
     this.includeMedical = false; // Initialize medical leave toggle state
     this.widgetPosition = { x: 0, y: 0 };
+    this.whatIf = {}; // What-if inputs per subject, kept while the page is open
 
     this.init();
   }
@@ -425,6 +426,44 @@ class AmritaAttendanceTracker {
   }
 
 
+  getWhatIfContent(subject) {
+    const { attend = '', miss = '' } = this.whatIf[subject.serialNumber] || {};
+
+    return `
+      <div class="whatif" data-subject="${subject.serialNumber}">
+        <label>Attend <input type="number" min="0" max="999" step="1" data-field="attend" value="${attend}" placeholder="0"></label>
+        <label>Miss <input type="number" min="0" max="999" step="1" data-field="miss" value="${miss}" placeholder="0"></label>
+        <output class="whatif-result">${this.getWhatIfResult(subject)}</output>
+      </div>
+    `;
+  }
+
+  getWhatIfResult(subject) {
+    const entry = this.whatIf[subject.serialNumber] || {};
+    const toCount = (value) => Math.min(999, Math.max(0, parseInt(value, 10) || 0));
+    const attend = toCount(entry.attend);
+    const miss = toCount(entry.miss);
+    if (attend === 0 && miss === 0) return '';
+
+    const present = subject.present + subject.dutyLeave +
+      (this.includeMedical ? subject.medical : 0) + attend;
+    const total = subject.total + attend + miss;
+    const target = this.MIN_ATTENDANCE;
+    const percentage = (present / total) * 100;
+
+    let advice;
+    if (percentage >= target) {
+      const canBunk = Math.floor((present * 100) / target) - total;
+      advice = `can bunk ${canBunk} more`;
+    } else {
+      const need = Math.ceil((target * total - 100 * present) / (100 - target));
+      advice = `then attend ${need} to reach ${target}%`;
+    }
+
+    const state = percentage >= target ? 'ok' : 'low';
+    return `<strong class="${state}">${present}/${total} = ${percentage.toFixed(1)}%</strong> <span>${advice}</span>`;
+  }
+
   createFloatingWidget() {
     // Remove existing widget if any
     if (this.widget) {
@@ -524,6 +563,18 @@ class AmritaAttendanceTracker {
 
     closeBtn.addEventListener('click', () => {
       this.hideWidget();
+    });
+
+    // Delegated, so it keeps working after the cards are re-rendered
+    this.widget.addEventListener('input', (e) => {
+      const box = e.target.closest('.whatif');
+      if (!box) return;
+
+      const key = box.dataset.subject;
+      this.whatIf[key] = { ...this.whatIf[key], [e.target.dataset.field]: e.target.value };
+
+      const subject = this.tableData.find(item => item.serialNumber === key);
+      box.querySelector('.whatif-result').innerHTML = this.getWhatIfResult(subject);
     });
 
     this.makeDraggable();
@@ -654,6 +705,7 @@ class AmritaAttendanceTracker {
               ${bunkContent}
             </div>
           </div>
+          ${this.getWhatIfContent(subject)}
           <div class="progress-bottom-border">
             <div class="progress-fill ${subject.status}" style="width: ${Math.min(subject.percentage, 100)}%"></div>
             <div class="progress-target" style="left: ${this.MIN_ATTENDANCE}%">
