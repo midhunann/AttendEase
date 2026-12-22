@@ -19,7 +19,7 @@
   "content_scripts": [
     {
       "matches": ["https://students.amrita.edu/client/class-attendance*"],
-      "js": ["content.js"],
+      "js": ["content.js", "planner.js"],
       "css": ["styles.css"],
       "run_at": "document_end"
     }

@@ -688,3 +688,15 @@
 .amrita-widget .whatif-result { margin: 0 !important; }
 .amrita-widget .whatif-result .ok { color: #1e7e34 !important; }
 .amrita-widget .whatif-result .low { color: #c82333 !important; }
+
+/* Leave planner */
+.amrita-widget .planner { margin-bottom: 12px !important; font-size: 12px !important; color: #333 !important; }
+.amrita-widget .planner summary { cursor: pointer !important; font-weight: 600 !important; padding: 4px 0 !important; }
+.amrita-widget .planner table { width: 100% !important; margin: 0 !important; }
+.amrita-widget .planner th, .amrita-widget .planner td { padding: 2px !important; font-size: 11px !important; text-align: center !important; }
+.amrita-widget .planner td input { width: 36px !important; padding: 2px !important; text-align: center !important; }
+.amrita-widget .planner input { border: 1px solid #ccc !important; border-radius: 4px !important; background: #fff !important; color: #222 !important; }
+.amrita-widget .plan-dates { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; margin: 6px 0 !important; }
+.amrita-widget .plan-result { margin-top: 6px !important; line-height: 1.8 !important; }
+.amrita-widget .plan-result .ok { color: #1e7e34 !important; }
+.amrita-widget .plan-result .low { color: #c82333 !important; }

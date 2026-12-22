@@ -516,6 +516,7 @@ class AmritaAttendanceTracker {
     // Apply saved position before showing the widget
     this.applyWidgetPosition();
         this.attachEventListeners();
+    this.attachPlanner();
 
     // Show widget after a brief delay
     setTimeout(() => {
@@ -723,6 +724,7 @@ class AmritaAttendanceTracker {
     if (!subjectsList) return;
 
     subjectsList.innerHTML = this.generateSubjectCards();
+    this.renderPlan();
   }
 
   updateWithTransition() {
