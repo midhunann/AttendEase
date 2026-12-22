@@ -700,3 +700,4 @@
 .amrita-widget .plan-result { margin-top: 6px !important; line-height: 1.8 !important; }
 .amrita-widget .plan-result .ok { color: #1e7e34 !important; }
 .amrita-widget .plan-result .low { color: #c82333 !important; }
+.amrita-widget .planner button { padding: 5px 12px !important; margin: 6px 0 !important; border: 0 !important; border-radius: 6px !important; background: #bf0c4f !important; color: #fff !important; font-size: 12px !important; cursor: pointer !important; }

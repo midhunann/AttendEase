@@ -13,13 +13,15 @@ Object.assign(AmritaAttendanceTracker.prototype, {
         <details class="plan-timetable">
           <summary>Weekly timetable (periods per day)</summary>
           <table></table>
+          <button type="button" class="plan-save">Save timetable</button>
         </details>
         <div class="plan-dates">
           <label>From <input type="date" data-date="from"></label>
           <label>To <input type="date" data-date="to"></label>
         </div>
         <label><input type="checkbox" class="plan-others" checked> I attend all other classes until then</label>
-        <div class="plan-result"></div>
+        <button type="button" class="plan-calc">Calculate leave</button>
+        <div class="plan-result" aria-live="polite"></div>
       </details>`;
     this.widget.querySelector('.widget-content').prepend(box);
 
@@ -51,8 +53,26 @@ Object.assign(AmritaAttendanceTracker.prototype, {
           chrome.storage.local.set({ timetable: this.timetable });
         }
       }
+      // Inputs changed, so the old result no longer applies
+      this.planShown = false;
+      box.querySelector('.plan-save').textContent = 'Save timetable';
       this.renderPlan();
     });
+
+    box.querySelector('.plan-save').addEventListener('click', async (e) => {
+      try {
+        await chrome.storage.local.set({ timetable: this.timetable });
+        e.target.textContent = 'Saved ✓';
+      } catch (error) {
+        e.target.textContent = 'Could not save, try again';
+      }
+    });
+
+    box.querySelector('.plan-calc').addEventListener('click', () => {
+      this.planShown = true;
+      this.renderPlan();
+    });
+    this.planShown = false;
     this.renderPlan();
   },
 
@@ -64,6 +84,11 @@ Object.assign(AmritaAttendanceTracker.prototype, {
       const value = box.querySelector(`[data-date="${name}"]`).value;
       return value ? new Date(`${value}T00:00:00`) : null;
     };
+
+    if (!this.planShown) {
+      output.textContent = 'Pick your dates, then press Calculate leave.';
+      return;
+    }
 
     const from = readDate('from');
     const to = readDate('to') || from;
@@ -95,13 +120,13 @@ Object.assign(AmritaAttendanceTracker.prototype, {
     const target = this.MIN_ATTENDANCE;
     const rows = this.tableData.map((subject, i) => {
       const { attend, miss } = counts[i];
-      if (miss === 0) return '';
       const present = subject.present + subject.dutyLeave + (this.includeMedical ? subject.medical : 0);
       const after = ((present + attend) / (subject.total + attend + miss)) * 100;
-      return `<div><b>${subject.courseCode}</b> misses ${miss}: ${subject.percentage.toFixed(1)}% →
+      return `<div><b>${subject.courseCode}</b> ${miss ? `misses ${miss}` : 'no class missed'}: ${subject.percentage.toFixed(1)}% →
         <strong class="${after >= target ? 'ok' : 'low'}">${after.toFixed(1)}%</strong></div>`;
     }).join('');
 
-    output.innerHTML = rows || 'No classes in your timetable on those dates.';
+    const nothingMissed = counts.every(count => count.miss === 0);
+    output.innerHTML = (nothingMissed ? '<div>Your timetable has no classes on those dates.</div>' : '') + rows;
   }
 });
